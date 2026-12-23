@@ -1,0 +1,27 @@
+<header>
+  <div class="barra">
+    <a class="marca" routerLink="/">Gestión de notas</a>
+    <nav aria-label="Menú principal">
+      <a
+        routerLink="/"
+        routerLinkActive="activo"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Inicio</a
+      >
+      <a routerLink="/estudiantes" routerLinkActive="activo" ariaCurrentWhenActive="page"
+        >Estudiantes</a
+      >
+      <a routerLink="/profesores" routerLinkActive="activo" ariaCurrentWhenActive="page"
+        >Profesores</a
+      >
+      <a routerLink="/notas" routerLinkActive="activo" ariaCurrentWhenActive="page">Notas</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<app-alertas />

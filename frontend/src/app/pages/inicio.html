@@ -1,0 +1,56 @@
+<div class="encabezado">
+  <div>
+    <h1>Resumen académico</h1>
+    <p>Consulta el estado general y administra estudiantes, profesores y notas.</p>
+  </div>
+</div>
+
+@if (error()) { <div class="aviso-error" role="alert">{{ error() }}</div> }
+
+@if (resumen(); as r) {
+  <div class="indicadores">
+    <a class="indicador" routerLink="/estudiantes">
+      <span>Estudiantes</span><strong>{{ r.totalEstudiantes | number }}</strong>
+    </a>
+    <a class="indicador" routerLink="/profesores">
+      <span>Profesores</span><strong>{{ r.totalProfesores | number }}</strong>
+    </a>
+    <a class="indicador" routerLink="/notas">
+      <span>Notas</span><strong>{{ r.totalNotas | number }}</strong>
+    </a>
+    <div class="indicador">
+      <span>Promedio general</span>
+      <strong>{{ r.promedioGeneral === null ? '—' : (r.promedioGeneral | number: '1.2-2') }}</strong>
+      <small>Escala de 0,0 a 5,0</small>
+    </div>
+    <div class="indicador">
+      <span>Notas aprobadas</span>
+      <strong>{{ r.totalNotas ? (r.notasAprobadas / r.totalNotas | percent) : '—' }}</strong>
+      <small>{{ r.notasAprobadas }} aprobadas y {{ r.notasReprobadas }} reprobadas</small>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>Mejores promedios</h2>
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr><th>Estudiante</th><th class="numero">Notas</th><th class="numero">Promedio</th></tr>
+        </thead>
+        <tbody>
+          @for (e of r.mejoresEstudiantes; track e.id) {
+            <tr>
+              <td><a routerLink="/notas" [queryParams]="{ idEstudiante: e.id }">{{ e.nombre }}</a></td>
+              <td class="numero">{{ e.cantidadNotas }}</td>
+              <td class="numero">{{ e.promedio | number: '1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="vacio">Aún no hay notas registradas.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else if (!error()) {
+  <p>Cargando resumen…</p>
+}

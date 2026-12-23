@@ -1,0 +1,52 @@
+header {
+  background: var(--marca);
+  border-bottom: 4px solid var(--acento);
+}
+
+.barra,
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: 1.25rem;
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-block: 0.6rem;
+}
+
+header a {
+  color: #fff;
+  text-decoration: none;
+}
+.marca {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+nav a {
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  &:hover {
+    background: rgb(255 255 255 / 0.15);
+  }
+  &.activo {
+    background: #fff;
+    color: var(--marca);
+    font-weight: 600;
+  }
+}
+
+main {
+  padding-block: 2rem 4rem;
+}

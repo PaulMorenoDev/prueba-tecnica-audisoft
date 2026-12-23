@@ -1,0 +1,136 @@
+<div class="encabezado">
+  <div>
+    <h1>Notas</h1>
+    <p>Registra y consulta las calificaciones, de 0,0 a 5,0.</p>
+  </div>
+  <button type="button" class="boton primario" (click)="abrirFormulario('nueva')">Nueva nota</button>
+</div>
+
+@if (listado.error()) {
+  <div class="aviso-error" role="alert">
+    {{ listado.error() }}
+    <button type="button" class="boton pequeno" (click)="listado.cargar()">Reintentar</button>
+  </div>
+}
+
+<section class="panel">
+  <div class="filtros">
+    <label class="campo">
+      Buscar
+      <input type="search" maxlength="100" placeholder="Nota, estudiante o profesor"
+             (input)="listado.escribirBusqueda($any($event.target).value)">
+    </label>
+    <label class="campo">
+      Estudiante
+      <select [formControl]="filtroEstudiante" (change)="aplicarFiltros()">
+        <option [ngValue]="null">Todos</option>
+        @for (e of estudiantes(); track e.id) { <option [ngValue]="e.id">{{ e.nombre }}</option> }
+      </select>
+    </label>
+    <label class="campo">
+      Profesor
+      <select [formControl]="filtroProfesor" (change)="aplicarFiltros()">
+        <option [ngValue]="null">Todos</option>
+        @for (p of profesores(); track p.id) { <option [ngValue]="p.id">{{ p.nombre }}</option> }
+      </select>
+    </label>
+    @if (listado.filtros()['idEstudiante'] || listado.filtros()['idProfesor']) {
+      <button type="button" class="boton" (click)="limpiarFiltros()">Quitar filtros</button>
+    }
+  </div>
+
+  <div class="tabla-contenedor" [class.cargando]="listado.cargando()" [attr.aria-busy]="listado.cargando()">
+    <table>
+      <thead>
+        <tr>
+          <th appOrden="id" [listado]="listado">Id</th>
+          <th appOrden="nombre" [listado]="listado">Nombre</th>
+          <th appOrden="estudiante" [listado]="listado">Estudiante</th>
+          <th appOrden="profesor" [listado]="listado">Profesor</th>
+          <th class="numero" appOrden="valor" [listado]="listado">Valor</th>
+          <th>Estado</th>
+          <th class="acciones">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (n of listado.elementos(); track n.id) {
+          <tr>
+            <td>{{ n.id }}</td>
+            <td>{{ n.nombre }}</td>
+            <td>{{ n.nombreEstudiante }}</td>
+            <td>{{ n.nombreProfesor }}</td>
+            <td class="numero">{{ n.valor | number: '1.1-2' }}</td>
+            <td>
+              <span class="estado" [class.reprobada]="n.valor < notaAprobatoria">
+                {{ n.valor < notaAprobatoria ? 'Reprobada' : 'Aprobada' }}
+              </span>
+            </td>
+            <td class="acciones">
+              <button type="button" class="boton pequeno" [attr.aria-label]="'Editar la nota ' + n.id"
+                      (click)="abrirFormulario(n)">Editar</button>
+              <button type="button" class="boton pequeno" [attr.aria-label]="'Eliminar la nota ' + n.id"
+                      (click)="pedirEliminar(n)">Eliminar</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="vacio">
+              {{ listado.cargando() ? 'Cargando…' : 'No hay notas para mostrar.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [listado]="listado" />
+</section>
+
+@if (editando(); as nota) {
+  <app-modal [titulo]="nota === 'nueva' ? 'Nueva nota' : 'Editar nota'" (cerrar)="cerrar()">
+    <form class="formulario" [formGroup]="formulario" (ngSubmit)="guardar()">
+      <label class="campo">
+        Nombre de la nota
+        <input type="text" formControlName="nombre" placeholder="Ejemplo: Parcial 1 - Cálculo" autocomplete="off"
+               [attr.aria-invalid]="invalido('nombre')">
+        @if (invalido('nombre')) { <span class="error-campo">Escribe un nombre de 3 a 100 caracteres.</span> }
+      </label>
+      <label class="campo">
+        Estudiante
+        <select formControlName="idEstudiante" [attr.aria-invalid]="invalido('idEstudiante')">
+          <option [ngValue]="null" disabled>Selecciona un estudiante</option>
+          @for (e of estudiantes(); track e.id) { <option [ngValue]="e.id">{{ e.nombre }}</option> }
+        </select>
+        @if (invalido('idEstudiante')) { <span class="error-campo">Selecciona un estudiante.</span> }
+      </label>
+      <label class="campo">
+        Profesor
+        <select formControlName="idProfesor" [attr.aria-invalid]="invalido('idProfesor')">
+          <option [ngValue]="null" disabled>Selecciona un profesor</option>
+          @for (p of profesores(); track p.id) { <option [ngValue]="p.id">{{ p.nombre }}</option> }
+        </select>
+        @if (invalido('idProfesor')) { <span class="error-campo">Selecciona un profesor.</span> }
+      </label>
+      <label class="campo">
+        Valor
+        <input type="number" formControlName="valor" min="0" max="5" step="0.1" placeholder="0,0 a 5,0"
+               [attr.aria-invalid]="invalido('valor')">
+        @if (invalido('valor')) {
+          <span class="error-campo">Escribe un valor entre 0,0 y 5,0, con máximo dos decimales.</span>
+        }
+      </label>
+      @if (errorAccion()) { <div class="aviso-error" role="alert">{{ errorAccion() }}</div> }
+      <div class="botones">
+        <button type="button" class="boton" [disabled]="procesando()" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="boton primario" [disabled]="procesando()">
+          {{ procesando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (eliminando(); as nota) {
+  <app-confirmar-eliminar titulo="Eliminar nota" [nombre]="nota.nombre + ' de ' + nota.nombreEstudiante"
+                          [error]="errorAccion()" [procesando]="procesando()"
+                          (confirmar)="eliminar()" (cancelar)="cerrar()" />
+}
